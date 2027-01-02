@@ -1,0 +1,45 @@
+<!-- worked example: How a speaker works. Copy this file, then replace the objects, motion, camera keys and labels. -->
+<style>@font-face{font-family:P;src:url(/Poppins-Bold.ttf)}body{margin:0;background:#000}</style><body><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {THREE,W,H,PI,cl,mix,eio,eo,eback,rnd,L,T,DUR,noise,paper,grain,M,Part,ctx,studio,pill,badge,follow,win} from '/studio.js';
+// camera: [time, [camera xyz], [look-at xyz]]; it eases between keys
+const K=[[0,[-1.6,.7,12.4],[0,.05,-.3]],[T(1)-.15,[-.4,.9,11.4],[0,.05,-.4]],[T(1)+1.5,[7.2,3.0,5.6],[0,-.1,-.75]],[T(2)-.1,[7.0,3.1,5.0],[0,-.1,-.8]],[T(2)+1.2,[4.3,1.95,1.5],[.25,.05,-1.05]],[T(3)-.1,[4.2,1.9,1.15],[.25,.05,-1.02]],[T(3)+1.1,[5.3,2.1,1.9],[.2,.05,-.8]],[T(4)-.1,[5.3,2.3,2.2],[.2,.05,-.8]],[T(4)+1.5,[10.4,3.0,8.6],[0,.15,.75]],[L[4].end,[9.5,3.3,10.0],[0,.15,.85]]];
+const st=studio({keys:K});
+const mat={frame:M('#55749a',.9,.32,{bumpMap:grain,bumpScale:.3}),steel:M('#aebccb',.85,.36),mag:M('#b8324f',.15,.5,{bumpMap:grain,bumpScale:.8,clearcoat:.5,clearcoatRoughness:.3}),cone:M('#46586f',0,.78,{bumpMap:paper,bumpScale:1.6,sheen:.5,sheenColor:new THREE.Color('#7f93ad')}),cap:M('#f0a63c',.9,.26,{clearcoat:.6,clearcoatRoughness:.2}),rub:M('#20262f',0,.38,{clearcoat:.3}),spider:M('#e9a93a',0,.8,{bumpMap:paper,bumpScale:1.2}),former:M('#ead9b8',0,.6),coil:M('#e07b3a',1,.26,{emissive:new THREE.Color('#000')})};
+const sp=new THREE.Group();sp.rotation.x=PI/2;st.S.add(sp);const mov=new THREE.Group();sp.add(mov);
+const C0=PI/2+.32;
+const parts=[];const add=(p,m,par=sp,o={})=>{const x=new Part(p,m,par);Object.assign(x,o);parts.push(x);return x};
+add([[2.15,.1],[2.15,-.06],[1.95,-.06],[1.2,-1.1],[.5,-1.1],[.5,-1.02],[1.14,-1.02],[1.86,-.02],[1.86,.1]],mat.frame);
+add([[.56,-1.78],[1.3,-1.78],[1.34,-1.74],[1.34,-1.24],[1.3,-1.2],[.56,-1.2]],mat.mag);
+add([[.49,-1.2],[1.16,-1.2],[1.16,-1.1],[.49,-1.1]],mat.steel);
+add([[0,-1.96],[1.22,-1.96],[1.26,-1.92],[1.26,-1.78],[.36,-1.78],[.36,-1.04],[.33,-1.01],[0,-1.01]],mat.steel);
+add([[.395,-1.55],[.415,-1.55],[.415,-.74],[.395,-.74]],mat.former,mov);
+const cone=[];for(let i=0;i<=16;i++){const k=i/16;cone.push([mix(.415,1.6,k),mix(-.8,-.03,Math.pow(k,.82))])}add([...cone,...cone.slice().reverse().map(([a,b])=>[a,b+.045])],mat.cone,mov,{smooth:1});
+const cap=[];for(let i=0;i<=15;i++){const a=i===14?PI/2-.008:i===15?PI/2:i/14*PI/2;cap.push([.5*Math.cos(a),-.74+.24*Math.sin(a)])}add([...cap,...cap.slice().reverse().map(([a,b])=>[a*.95,b-.03])],mat.cap,mov,{smooth:1});
+const coilY=[];for(let i=0;i<11;i++){const y=-1.34+i*.038;coilY.push(y);const c=[];for(let j=0;j<8;j++){const a=j/8*2*PI;c.push([.437+.018*Math.cos(a),y+.018*Math.sin(a)])}add(c,mat.coil,mov,{smooth:1,seg:72})}
+const sur=add([[0,0],[1,0],[1,1]],mat.rub,sp,{smooth:1}),spi=add([[0,0],[1,0],[1,1]],mat.spider,sp,{smooth:1});
+function flex(d){let a=[];for(let i=0;i<=16;i++){const k=i/16;a.push([mix(1.57,1.92,k),mix(d,.1,k)+.17*Math.sin(PI*k)])}sur.p=[...a,...a.slice().reverse().map(([x,y])=>[x,y-.035])];
+ a=[];for(let i=0;i<=40;i++){const k=i/40;a.push([mix(.415,1.1,k),mix(-.9+d,-1.0,k)+.035*Math.sin(k*PI*10)*Math.sin(PI*k)])}spi.p=[...a,...a.slice().reverse().map(([x,y])=>[x,y-.02])]}
+// air
+const NA=2600,air=new THREE.InstancedMesh(new THREE.SphereGeometry(.024,8,6),new THREE.MeshBasicMaterial({transparent:true}),NA);air.frustumCulled=false;st.S.add(air);const ap=[...Array(NA)].map(()=>{const a=rnd()*2*PI,q=Math.sqrt(rnd());return[a,q,rnd()*6.2,rnd()]});
+// current beads
+const NB=26,bead=new THREE.InstancedMesh(new THREE.SphereGeometry(.03,10,8),new THREE.MeshBasicMaterial(),NB);bead.frustumCulled=false;mov.add(bead);
+// force arrow
+const arr=new THREE.Group(),am=new THREE.MeshStandardMaterial({color:'#06d6a0',emissive:'#06d6a0',emissiveIntensity:.9});const sh=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.34,16),am),hd=new THREE.Mesh(new THREE.ConeGeometry(.1,.2,24),am);arr.add(sh,hd);sp.add(arr);
+const dm=new THREE.Object3D(),cc=new THREE.Color();let open=0,d=0,cur=0;
+function update(t,n){
+ const f=1.15,amp=mix(.07,.15,eio((t-T(1))/1)),w=2*PI*f,ph=w*t;d=n===0?.07*Math.sin(ph*3):amp*Math.sin(ph);
+ open=2.15*eio((t-T(1)-.25)/1.3);mov.position.y=d;flex(d);for(const p of parts)p.set(open,p===sur||p===spi);
+ cur=Math.sin(ph);const on=eio((t-T(2))/.7);mat.coil.emissive.set(cur>0?'#ff7a2a':'#2aa8ff').multiplyScalar(on*Math.abs(cur)*1.1);
+ const a0=C0+open/2,span=2*PI-open;bead.visible=on>.02;let run=(1-Math.cos(ph))*.28;for(let i=0;i<NB;i++){const q=((i/NB+run)%1+1)%1,a=a0+q*span;dm.position.set(.47*Math.sin(a),coilY[(i*3)%11],.47*Math.cos(a));dm.scale.setScalar(on);dm.updateMatrix();bead.setMatrixAt(i,dm.matrix);bead.setColorAt(i,cc.set(cur>0?'#ffb36b':'#7fd8ff').multiplyScalar(1.7))}bead.instanceMatrix.needsUpdate=true;bead.instanceColor.needsUpdate=true;
+ const ak=eio((t-T(3))/.5)*(1-eio((t-T(4)+.1)/.4)),vel=cur;arr.visible=ak>.02;const ca=C0-open/2+.02;arr.position.set(.9*Math.sin(C0),-.62+d,.9*Math.cos(C0));const s=Math.abs(vel),dir=vel>0?1:-1;sh.scale.y=Math.max(.05,s);hd.position.y=dir*(.17*s+.1);hd.rotation.x=dir>0?0:PI;arr.scale.setScalar(Math.max(.001,ak*1.25));am.color.set(dir>0?'#06d6a0':'#ff4d6d');am.emissive.copy(am.color);
+ const ao=eio((t-T(4)+.1)/.9);air.visible=ao>.01;const k=2.1;for(let i=0;i<NA;i++){const [a,q,z,z2]=ap[i],R=q*(1.5+.28*z),u=k*z-ph,del=.3*Math.sin(-u)*Math.exp(-z*.1),den=Math.cos(u),front=cl((t-T(4))*4.5-z+1);dm.position.set(R*Math.cos(a),R*Math.sin(a),.35+z+del);dm.scale.setScalar((.55+.55*cl(den))*ao*front*(1-.7*cl((z-4.4)/1.8))+.0001);dm.updateMatrix();air.setMatrixAt(i,dm.matrix);air.setColorAt(i,cc.set('#3d6d94').lerp(new THREE.Color('#8be9ff'),cl(den*.9+.1)))}air.instanceMatrix.needsUpdate=true;air.instanceColor.needsUpdate=true;
+}
+function overlay(t,n){const A=C0-open/2,B=C0+open/2,pt=(R,y,a)=>st.project(sp,R*Math.sin(a),y,R*Math.cos(a));
+ const kl=(a,b)=>win(t,a,b);
+ pill('Coil',...pt(.44,-1.15+d,B),300,1330,kl(T(1)+1.9,T(2)-.05),'#ff9a52');pill('Magnet',...pt(.95,-1.5,A),620,1460,kl(T(1)+2.3,T(2)-.05),'#ff6b85');
+ pill('Electricity',...pt(.45,-1.05+d,B),300,1400,kl(T(2)+1.3,T(3)-.05),'#ffd166');
+ if(n===3)badge(cur>0?'PUSH':'PULL',W/2,1480,cur>0?'#06d6a0':'#ff6b85',(t-T(3)-.5)/.3);
+ follow('Follow How It Actually Works',win(t,DUR-1.6,DUR+9));}
+st.start(update,overlay);
+</script></body>
