@@ -5,7 +5,7 @@ Original synthetic voices (not copies of a real person). Model: Qwen3-TTS 0.6B B
 import sys, os, json, re, difflib, numpy as np, soundfile as sf, torch
 from scipy.signal import resample_poly
 HERE = os.path.dirname(os.path.abspath(__file__))
-REF = {"dad": "Nobody ever showed you how to use a fire extinguisher? I've got you! Just remember four letters: P, A, S, S. Pull the pin. Aim at the base, not the flames! Squeeze the handle, and sweep side to side. See? You've totally got this. What should Dad have taught you next?",
+REF = {"dad": "Alright, who wants to learn something cool? Nobody ever showed you this one? Oh, I've got you. It's so easy, even your Uncle Bob can do it. Okay, maybe not Uncle Bob. Ready? Watch this. Boom. See? You're a natural! Now go show somebody.",
        "how": "Your fridge doesn't make cold. It steals heat! Wait, what? Yep! A liquid runs through tiny pipes, soaking up warmth from your food. Then a pump squeezes it, and dumps that heat out the back. That's why it's warm behind there! Pretty sneaky, right? What should I explain next?"}
 REF["snout"] = "I built a castle! Guess what it's made of! It started with a doodle. One big potato! Two round ears! One big nose! And four stubby legs! Wombat... wake up! Ooh! Free building blocks! Your poop is SQUARE?! But... why? True fact! Wombats are the only animals known to poop cubes! Sooo... who wants a castle?"
 REF["wombat"] = "Good day, mate! Be right back. Mate. That's my poop. Yep! Up to a hundred cubes a day! Scientists think it's so they don't roll away! I leave them on rocks and logs, to say: I live here!"
@@ -20,9 +20,9 @@ def squeeze(x, sr, mx=.22):
         out.append(s); i = j
     return np.concatenate(out)
 def tidy(x, sr):
-    g = np.where(abs(x) > .012)[0]
+    g = np.where(abs(x) > .006)[0]
     if len(g) < 100: return x
-    x = squeeze(x[max(0, g[0]-700):g[-1]+1900].astype("f8"), sr); h = 200; x[:h] *= np.linspace(0, 1, h); x[-h:] *= np.linspace(1, 0, h)
+    x = squeeze(x[max(0, g[0]-700):g[-1]+3600].astype("f8"), sr); h = 200; x[:h] *= np.linspace(0, 1, h); x[-h:] *= np.linspace(1, 0, h)
     return x*.85/abs(x).max()
 norm = lambda s: re.sub(r"[^a-z0-9 ]", "", s.lower().replace("-", " ")).split()
 if __name__ == "__main__":
